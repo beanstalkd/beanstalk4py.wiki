@@ -76,7 +76,7 @@ command to delete the job.
 
 Here is a picture of the typical job lifecycle:
 
-![Job State Macine Diagram](http://github.com/vit1251/beanstalk4py/docs/b4py2.png)
+![Job State Macine Diagram](https://raw.githubusercontent.com/vit1251/beanstalk4py/master/docs/b4py2.png)
 
 The system has one or more tubes. Each tube consists of a ready queue and a
 delay queue. Each job spends its entire life in one tube. Consumers can show
