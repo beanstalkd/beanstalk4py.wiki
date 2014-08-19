@@ -1,4 +1,5 @@
-= Beanstalk Protocol =
+Beanstalk Protocol
+==================
 
 Protocol
 --------
@@ -75,35 +76,7 @@ command to delete the job.
 
 Here is a picture of the typical job lifecycle:
 
-
-   put            reserve               delete
-  -----> [READY] ---------> [RESERVED] --------> *poof*
-
-
-
-Here is a picture with more possibilities:
-
-
-
-   put with delay               release with delay
-  ----------------> [DELAYED] <------------.
-                        |                   |
-                        | (time passes)     |
-                        |                   |
-   put                  v     reserve       |       delete
-  -----------------> [READY] ---------> [RESERVED] --------> *poof*
-                       ^  ^                |  |
-                       |   \  release      |  |
-                       |    `-------------'   |
-                       |                      |
-                       | kick                 |
-                       |                      |
-                       |       bury           |
-                    [BURIED] <---------------'
-                       |
-                       |  delete
-                        `--------> *poof*
-
+![Job State Macine Diagram](http://github.com/vit1251/beanstalk4py/docs/b4py2.png)
 
 The system has one or more tubes. Each tube consists of a ready queue and a
 delay queue. Each job spends its entire life in one tube. Consumers can show
