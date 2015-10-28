@@ -34,20 +34,20 @@ If a client violates the protocol (such as by sending a request that is not
 well-formed or a command that does not exist) or if the server has an error,
 the server will reply with one of the following error messages:
 
- - "OUT_OF_MEMORY\r\n" The server cannot allocate enough memory for the job.
+ - "`OUT_OF_MEMORY\r\n`" The server cannot allocate enough memory for the job.
    The client should try again later.
- - "INTERNAL_ERROR\r\n" This indicates a bug in the server. It should never
+ - "`INTERNAL_ERROR\r\n`" This indicates a bug in the server. It should never
    happen. If it does happen, please report it at
    http://groups.google.com/group/beanstalk-talk.
- - "DRAINING\r\n" This means that the server has been put into "drain mode"
+ - "`DRAINING\r\n`" This means that the server has been put into "drain mode"
    and is no longer accepting new jobs. The client should try another server
    or disconnect and try again later.
- - "BAD_FORMAT\r\n" The client sent a command line that was not well-formed.
+ - "`BAD_FORMAT\r\n`" The client sent a command line that was not well-formed.
    This can happen if the line does not end with \r\n, if non-numeric
    characters occur where an integer is expected, if the wrong number of
    arguments are present, or if the command line is mal-formed in any other
    way.
- - "UNKNOWN_COMMAND\r\n" The client sent a command that the server does not
+ - "`UNKNOWN_COMMAND\r\n`" The client sent a command that the server does not
    know.
 
 These error responses will not be listed in this document for individual
@@ -72,7 +72,7 @@ command to delete the job.
 
 Here is a picture of the typical job lifecycle:
 
-![Job State Macine Diagram](https://raw.githubusercontent.com/vit1251/beanstalk4py/master/docs/b4py2.png)
+![Job State Machine Diagram](https://raw.githubusercontent.com/vit1251/beanstalk4py/master/docs/b4py2.png)
 
 The system has one or more tubes. Each tube consists of a ready queue and a
 delay queue. Each job spends its entire life in one tube. Consumers can show
@@ -120,15 +120,15 @@ below).
 After sending the command line and body, the client waits for a reply, which
 may be:
 
- - "INSERTED <id>\r\n" to indicate success.
+ - "`INSERTED <id>\r\n`" to indicate success.
    - `<id>` is the integer id of the new job
- - "BURIED <id>\r\n" if the server ran out of memory trying to grow the
+ - "`BURIED <id>\r\n`" if the server ran out of memory trying to grow the
    priority queue data structure.
    - `<id>` is the integer id of the new job
- - "EXPECTED_CRLF\r\n" The job body must be followed by a CR-LF pair, that is,
+ - "`EXPECTED_CRLF\r\n`" The job body must be followed by a CR-LF pair, that is,
    "\r\n". These two bytes are not counted in the job size given by the client
    in the put command line.
- - "JOB_TOO_BIG\r\n" The client has requested to put a job with a body larger
+ - "`JOB_TOO_BIG\r\n"` The client has requested to put a job with a body larger
    than max-job-size bytes.
 
 The "use" command is for producers. Subsequent put commands will put jobs into
@@ -211,8 +211,8 @@ delete command looks like this:
 
 The client then waits for one line of response, which may be:
 
- - "DELETED\r\n" to indicate success.
- - "NOT_FOUND\r\n" if the job does not exist or is not either reserved by the
+ - "`DELETED\r\n`" to indicate success.
+ - "`NOT_FOUND\r\n`" if the job does not exist or is not either reserved by the
    client, ready, or buried. This could happen if the job timed out before the
    client sent the delete command.
 
@@ -229,10 +229,10 @@ fails because of a transitory error. It looks like this:
 
 The client expects one line of response, which may be:
 
- - "RELEASED\r\n" to indicate success.
- - "BURIED\r\n" if the server ran out of memory trying to grow the priority
+ - "`RELEASED\r\n`" to indicate success.
+ - "`BURIED\r\n`" if the server ran out of memory trying to grow the priority
    queue data structure.
- - "NOT_FOUND\r\n" if the job does not exist or is not reserved by the client.
+ - "`NOT_FOUND\r\n`" if the job does not exist or is not reserved by the client.
 
 The bury command puts a job into the "buried" state. Buried jobs are put into a
 FIFO linked list and will not be touched by the server again until a client
@@ -247,8 +247,8 @@ The bury command looks like this:
 
 There are two possible responses:
 
- - "BURIED\r\n" to indicate success.
- - "NOT_FOUND\r\n" if the job does not exist or is not reserved by the client.
+ - "`BURIED\r\n`" to indicate success.
+ - "`NOT_FOUND\r\n`" if the job does not exist or is not reserved by the client.
 
 The "touch" command allows a worker to request more time to work on a job.
 This is useful for jobs that potentially take a long time, but you still want
@@ -264,8 +264,8 @@ The touch command looks like this:
 
 There are two possible responses:
 
- - "TOUCHED\r\n" to indicate success.
- - "NOT_FOUND\r\n" if the job does not exist or is not reserved by the client.
+ - "`TOUCHED\r\n`" to indicate success.
+ - "`NOT_FOUND\r\n`" if the job does not exist or is not reserved by the client.
 
 The "watch" command adds the named tube to the watch list for the current
 connection. A reserve command will take a job from any of the tubes in the
@@ -279,7 +279,7 @@ tube, named "default".
 
 The reply is:
 
-WATCHING <count>\r\n
+    WATCHING <count>\r\n
 
  - `<count>` is the integer number of tubes currently in the watch list.
 
@@ -290,9 +290,9 @@ watch list for the current connection.
 
 The reply is one of:
 
- - "WATCHING <count>\r\n" to indicate success.
+ - "`WATCHING <count>\r\n`" to indicate success.
    - `<count>` is the integer number of tubes currently in the watch list.
- - "NOT_IGNORED\r\n" if the client attempts to ignore the only tube in its
+ - "`NOT_IGNORED\r\n`" if the client attempts to ignore the only tube in its
    watch list.
 
 Other Commands
@@ -308,7 +308,7 @@ variations. All but the first operate only on the currently used tube.
 
 There are two possible responses, either a single line:
 
- - "NOT_FOUND\r\n" if the requested job doesn't exist or there are no jobs in
+ - "`NOT_FOUND\r\n`" if the requested job doesn't exist or there are no jobs in
    the requested state.
 
 Or a line followed by a chunk of data, if the command was successful:
@@ -355,21 +355,21 @@ The response is one of:
 The stats-job data is a YAML file representing a single dictionary of strings
 to scalars. It contains these keys:
 
- - "id" is the job id
- - "tube" is the name of the tube that contains this job
- - "state" is "ready" or "delayed" or "reserved" or "buried"
- - "pri" is the priority value set by the put, release, or bury commands.
- - "age" is the time in seconds since the put command that created this job.
- - "time-left" is the number of seconds left until the server puts this job
+ - "`id`" is the job id
+ - "`tube`" is the name of the tube that contains this job
+ - "`state`" is "ready" or "delayed" or "reserved" or "buried"
+ - "`pri`" is the priority value set by the put, release, or bury commands.
+ - "`age`" is the time in seconds since the put command that created this job.
+ - "`time-left`" is the number of seconds left until the server puts this job
    into the ready queue. This number is only meaningful if the job is
    reserved or delayed. If the job is reserved and this amount of time
    elapses before its state changes, it is considered to have timed out.
- - "timeouts" is the number of times this job has timed out during a
+ - "`timeouts`" is the number of times this job has timed out during a
    reservation.
- - "releases" is the number of times a client has released this job from a
+ - "`releases`" is the number of times a client has released this job from a
    reservation.
- - "buries" is the number of times this job has been buried.
- - "kicks" is the number of times this job has been kicked.
+ - "`buries`" is the number of times this job has been buried.
+ - "`kicks`" is the number of times this job has been kicked.
 
 The stats-tube command gives statistical information about the specified tube
 if it exists. Its form is:
@@ -389,16 +389,16 @@ The response is one of:
 The stats-tube data is a YAML file representing a single dictionary of strings
 to scalars. It contains these keys:
 
- - "name" is the tube's name.
- - "current-jobs-urgent" is the number of ready jobs with priority < 1024 in
+ - "`name`" is the tube's name.
+ - "`current-jobs-urgent`" is the number of ready jobs with priority < 1024 in
    this tube.
- - "current-jobs-ready" is the number of jobs in the ready queue in this tube.
- - "current-jobs-reserved" is the number of jobs reserved by all clients in
+ - "`current-jobs-ready`" is the number of jobs in the ready queue in this tube.
+ - "`current-jobs-reserved`" is the number of jobs reserved by all clients in
    this tube.
- - "current-jobs-delayed" is the number of delayed jobs in this tube.
- - "current-jobs-buried" is the number of buried jobs in this tube.
- - "total-jobs" is the cumulative count of jobs created in this tube.
- - "current-waiting" is the number of open connections that have issued a
+ - "`current-jobs-delayed`" is the number of delayed jobs in this tube.
+ - "`current-jobs-buried`" is the number of buried jobs in this tube.
+ - "`total-jobs`" is the cumulative count of jobs created in this tube.
+ - "`current-waiting`" is the number of open connections that have issued a
    reserve command while watching this tube but not yet received a response.
 
 The stats command gives statistical information about the system as a whole.
@@ -418,55 +418,55 @@ The server will respond:
 The stats data for the system is a YAML file representing a single dictionary
 of strings to scalars. It contains these keys:
 
- - "current-jobs-urgent" is the number of ready jobs with priority < 1024.
- - "current-jobs-ready" is the number of jobs in the ready queue.
- - "current-jobs-reserved" is the number of jobs reserved by all clients.
- - "current-jobs-delayed" is the number of delayed jobs.
- - "current-jobs-buried" is the number of buried jobs.
- - "cmd-put" is the cumulative number of put commands.
- - "cmd-peek" is the cumulative number of peek commands.
- - "cmd-peek-ready" is the cumulative number of peek-ready commands.
- - "cmd-peek-delayed" is the cumulative number of peek-delayed commands.
- - "cmd-peek-buried" is the cumulative number of peek-buried commands.
- - "cmd-reserve" is the cumulative number of reserve commands.
- - "cmd-use" is the cumulative number of use commands.
- - "cmd-watch" is the cumulative number of watch commands.
- - "cmd-ignore" is the cumulative number of ignore commands.
- - "cmd-delete" is the cumulative number of delete commands.
- - "cmd-release" is the cumulative number of release commands.
- - "cmd-bury" is the cumulative number of bury commands.
- - "cmd-kick" is the cumulative number of kick commands.
- - "cmd-stats" is the cumulative number of stats commands.
- - "cmd-stats-job" is the cumulative number of stats-job commands.
- - "cmd-stats-tube" is the cumulative number of stats-tube commands.
- - "cmd-list-tubes" is the cumulative number of list-tubes commands.
- - "cmd-list-tube-used" is the cumulative number of list-tube-used commands.
- - "cmd-list-tubes-watched" is the cumulative number of list-tubes-watched
+ - "`current-jobs-urgent`" is the number of ready jobs with priority < 1024.
+ - "`current-jobs-ready`" is the number of jobs in the ready queue.
+ - "`current-jobs-reserved`" is the number of jobs reserved by all clients.
+ - "`current-jobs-delayed`" is the number of delayed jobs.
+ - "`current-jobs-buried`" is the number of buried jobs.
+ - "`cmd-put`" is the cumulative number of put commands.
+ - "`cmd-peek`" is the cumulative number of peek commands.
+ - "`cmd-peek-ready`" is the cumulative number of peek-ready commands.
+ - "`cmd-peek-delayed`" is the cumulative number of peek-delayed commands.
+ - "`cmd-peek-buried`" is the cumulative number of peek-buried commands.
+ - "`cmd-reserve`" is the cumulative number of reserve commands.
+ - "`cmd-use`" is the cumulative number of use commands.
+ - "`cmd-watch`" is the cumulative number of watch commands.
+ - "`cmd-ignore`" is the cumulative number of ignore commands.
+ - "`cmd-delete`" is the cumulative number of delete commands.
+ - "`cmd-release`" is the cumulative number of release commands.
+ - "`cmd-bury`" is the cumulative number of bury commands.
+ - "`cmd-kick`" is the cumulative number of kick commands.
+ - "`cmd-stats`" is the cumulative number of stats commands.
+ - "`cmd-stats-job`" is the cumulative number of stats-job commands.
+ - "`cmd-stats-tube`" is the cumulative number of stats-tube commands.
+ - "`cmd-list-tubes`" is the cumulative number of list-tubes commands.
+ - "`cmd-list-tube-used`" is the cumulative number of list-tube-used commands.
+ - "`cmd-list-tubes-watched`" is the cumulative number of list-tubes-watched
    commands.
- - "job-timeouts" is the cumulative count of times a job has timed out.
- - "total-jobs" is the cumulative count of jobs created.
- - "max-job-size" is the maximum number of bytes in a job.
- - "current-tubes" is the number of currently-existing tubes.
- - "current-connections" is the number of currently open connections.
- - "current-producers" is the number of open connections that have each
+ - "`job-timeouts`" is the cumulative count of times a job has timed out.
+ - "`total-jobs`" is the cumulative count of jobs created.
+ - "`max-job-size`" is the maximum number of bytes in a job.
+ - "`current-tubes`" is the number of currently-existing tubes.
+ - "`current-connections`" is the number of currently open connections.
+ - "`current-producers`" is the number of open connections that have each
    issued at least one put command.
- - "current-workers" is the number of open connections that have each issued
+ - "`current-workers`" is the number of open connections that have each issued
    at least one reserve command.
- - "current-waiting" is the number of open connections that have issued a
+ - "`current-waiting`" is the number of open connections that have issued a
    reserve command but not yet received a response.
- - "total-connections" is the cumulative count of connections.
- - "pid" is the process id of the server.
- - "version" is the version string of the server.
- - "rusage-utime" is the accumulated user CPU time of this process in seconds
+ - "`total-connections`" is the cumulative count of connections.
+ - "`pid`" is the process id of the server.
+ - "`version`" is the version string of the server.
+ - "`rusage-utime`" is the accumulated user CPU time of this process in seconds
    and microseconds.
- - "rusage-stime" is the accumulated system CPU time of this process in
+ - "`rusage-stime`" is the accumulated system CPU time of this process in
    seconds and microseconds.
- - "uptime" is the number of seconds since this server started running.
- - "binlog-oldest-index" is the index of the oldest binlog file needed to
+ - "`uptime`" is the number of seconds since this server started running.
+ - "`binlog-oldest-index`" is the index of the oldest binlog file needed to
    store the current jobs
- - "binlog-current-index" is the index of the current binlog file being
+ - "`binlog-current-index`" is the index of the current binlog file being
    written to. If binlog is not active this value will be 0
- - "binlog-max-size" is the maximum size in bytes a binlog file is allowed
+ - "`binlog-max-size`" is the maximum size in bytes a binlog file is allowed
    to get before a new binlog file is opened
 
 The list-tubes command returns a list of all existing tubes. Its form is:
