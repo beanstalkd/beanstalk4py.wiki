@@ -1,6 +1,8 @@
 Beanstalk Protocol
 ==================
 
+**NOTE: The most up-to-date protocol documentation can be found [here](https://github.com/kr/beanstalkd/blob/master/doc/protocol.txt).**
+
 Protocol
 --------
 
